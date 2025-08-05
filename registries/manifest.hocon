@@ -1,0 +1,7 @@
+{
+    # Visual Understanding Chat Assistant - Agent Network Registry
+    # Built with Neuro SAN Framework for MantraHackathon - Round 1
+    
+    # Core visual understanding assistant
+    "visual_assistant.hocon": true,
+} 

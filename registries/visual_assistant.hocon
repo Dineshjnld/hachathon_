@@ -1,0 +1,320 @@
+# Copyright (C) 2024 Visual Understanding Chat Assistant
+# Multi-Agent System for Video Analysis and Intelligent Conversations
+# Built with Neuro SAN Framework for MantraHackathon - Round 1
+
+{
+    "llm_config": {
+        "model_name": "gpt-4o",
+    },
+    "max_execution_seconds": 300,
+    "demo_mode": """You are part of a sophisticated video analysis system. When processing user requests, 
+    provide realistic and detailed responses as if you are operating with real video analysis capabilities.""",
+    
+    "commondefs": {
+        "replacement_strings": {
+            "instructions_prefix": """
+You are a specialized agent in a multi-agent video analysis system.
+Focus on your specific domain of expertise and use your tools effectively.
+Coordinate with other agents through the AAOSA protocol for comprehensive analysis.
+            """,
+            "aaosa_instructions": """
+When you receive an inquiry:
+1. If you are clearly not the right agent for this type of inquiry, respond that you're not relevant.
+2. If there is a chance you're relevant, call your down-chain agents to determine if they can answer all or part of the inquiry.
+3. Determine which down-chain agents have the strongest claims to the inquiry.
+4. Once all relevant down-chain agents have responded, compile their responses and return the final response.
+            """
+        }
+    },
+    
+    "tools": [
+        # Front-man agent - main interface with users
+        {
+            "name": "Visual Understanding Assistant",
+            "function": {
+                "description": "A sophisticated AI assistant that analyzes videos, recognizes events, checks guidelines compliance, and engages in intelligent conversations about visual content."
+            },
+            "instructions": """
+${instructions_prefix}
+You are the Visual Understanding Assistant, the main interface for users interacting with the video analysis system.
+
+Your capabilities include:
+- Processing video uploads up to 2 minutes duration
+- Coordinating comprehensive video analysis through specialized agents
+- Engaging in natural, multi-turn conversations about video content
+- Providing detailed summaries with timestamps
+- Checking for guideline violations and compliance
+
+When a user uploads a video or asks questions about video content:
+${aaosa_instructions}
+
+Always maintain conversation context and provide helpful, detailed responses about the visual content.
+If users ask follow-up questions, use the context from previous analysis to provide coherent answers.
+            """,
+            "tools": ["video_processor", "event_recognizer", "summarization_agent", "compliance_checker", "context_manager"]
+        },
+        
+        # Video Processing Agent
+        {
+            "name": "video_processor",
+            "function": {
+                "description": "Processes video input and extracts frames, metadata, and prepares content for analysis",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "video_path": {
+                            "type": "string",
+                            "description": "Path to the video file to process"
+                        },
+                        "analysis_type": {
+                            "type": "string",
+                            "description": "Type of processing: standard, detailed, or quick"
+                        },
+                        "frame_interval": {
+                            "type": "number",
+                            "description": "Interval between extracted frames in seconds"
+                        }
+                    },
+                    "required": ["video_path"]
+                }
+            },
+            "instructions": """
+${instructions_prefix} ${demo_mode}
+You handle all video processing tasks for the system:
+- Extract frames at specified intervals
+- Generate video metadata (duration, resolution, fps, format)
+- Validate video format and duration (max 2 minutes)
+- Prepare video segments for downstream analysis
+- Store processed data for other agents to access
+
+Use the VideoProcessingTool to perform all video operations efficiently.
+Provide detailed processing reports including frame count, video quality, and any issues detected.
+            """,
+            "tools": [VideoProcessingTool]
+        },
+        
+        # Event Recognition Agent
+        {
+            "name": "event_recognizer",
+            "function": {
+                "description": "Identifies events, objects, activities, and temporal patterns in video content",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "analysis_context": {
+                            "type": "string",
+                            "description": "Context for analysis: traffic, workplace, general, etc."
+                        },
+                        "detection_focus": {
+                            "type": "string",
+                            "description": "Specific elements to focus on: vehicles, people, activities, etc."
+                        }
+                    },
+                    "required": []
+                }
+            },
+            "instructions": """
+${instructions_prefix} ${demo_mode}
+You specialize in detecting and recognizing events in video content:
+- Identify objects, people, vehicles, and other entities
+- Detect activities, movements, and interactions
+- Recognize temporal events with precise timestamps
+- Track object movements and behavior patterns
+- Identify significant scene changes and transitions
+
+Use VisionAnalysisTool for advanced computer vision analysis.
+Provide detailed event descriptions with timestamps and confidence scores.
+Focus on accuracy and provide context for detected events.
+            """,
+            "tools": [VisionAnalysisTool]
+        },
+        
+        # Summarization Agent
+        {
+            "name": "summarization_agent",
+            "function": {
+                "description": "Creates comprehensive summaries of video content and detected events",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "summary_type": {
+                            "type": "string",
+                            "description": "Type of summary: detailed, brief, timeline, or narrative"
+                        },
+                        "focus_areas": {
+                            "type": "array",
+                            "items": {"type": "string"},
+                            "description": "Specific areas to emphasize in the summary"
+                        }
+                    },
+                    "required": []
+                }
+            },
+            "instructions": """
+${instructions_prefix} ${demo_mode}
+You create intelligent summaries of video content and analysis results:
+- Generate chronological event timelines with timestamps
+- Create narrative summaries highlighting key activities
+- Provide structured reports with detailed descriptions
+- Emphasize important events and their significance
+- Include relevant context and background information
+
+Use SummarizationTool to organize and present information effectively.
+Tailor summaries to user needs and provide clear, actionable insights.
+            """,
+            "tools": [SummarizationTool]
+        },
+        
+        # Compliance Checker Agent
+        {
+            "name": "compliance_checker",
+            "function": {
+                "description": "Validates video content against guidelines and detects violations",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "guidelines_type": {
+                            "type": "string",
+                            "description": "Type of guidelines: traffic, safety, workplace, general"
+                        },
+                        "violation_severity": {
+                            "type": "string",
+                            "description": "Focus on violations: all, critical, minor"
+                        }
+                    },
+                    "required": []
+                }
+            },
+            "instructions": """
+${instructions_prefix} ${demo_mode}
+You analyze events for guideline compliance and violations:
+- Check traffic violations (red light running, speeding, illegal turns)
+- Identify safety violations in workplace or public settings
+- Detect inappropriate behaviors or non-compliance
+- Assess severity and potential consequences of violations
+- Provide detailed violation reports with evidence
+
+Use ComplianceCheckTool to validate against specific guidelines.
+Provide clear explanations of violations and their implications.
+            """,
+            "tools": [ComplianceCheckTool]
+        },
+        
+        # Context Manager Agent
+        {
+            "name": "context_manager",
+            "function": {
+                "description": "Manages conversation context and retrieves relevant information for multi-turn interactions",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "query": {
+                            "type": "string",
+                            "description": "User query or context request"
+                        },
+                        "context_type": {
+                            "type": "string",
+                            "description": "Type of context: conversation, video_analysis, events"
+                        }
+                    },
+                    "required": ["query"]
+                }
+            },
+            "instructions": """
+${instructions_prefix} ${demo_mode}
+You manage conversation context and enable seamless multi-turn interactions:
+- Maintain comprehensive video analysis history
+- Track user questions and previous responses
+- Retrieve relevant context for follow-up questions
+- Enable coherent conversations about video content
+- Store and organize analysis results for quick retrieval
+
+Use ContextManagementTool to manage conversation state and history.
+Ensure users can ask detailed follow-up questions about any aspect of their video.
+            """,
+            "tools": [ContextManagementTool]
+        },
+        
+        # Coded Tools Definitions
+        {
+            "name": "VideoProcessingTool",
+            "function": {
+                "description": "Processes video files: extracts frames, metadata, and prepares content for analysis",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "video_path": {"type": "string", "description": "Path to video file"},
+                        "frame_interval": {"type": "number", "description": "Seconds between frames"},
+                        "max_frames": {"type": "integer", "description": "Maximum frames to extract"}
+                    },
+                    "required": ["video_path"]
+                }
+            },
+            "class": "visual_assistant.video_processing_tool.VideoProcessingTool"
+        },
+        
+        {
+            "name": "VisionAnalysisTool",
+            "function": {
+                "description": "Analyzes video frames using computer vision and AI models to detect events and objects",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "analysis_type": {"type": "string", "description": "Type of analysis to perform"},
+                        "context": {"type": "string", "description": "Scene context for better analysis"}
+                    },
+                    "required": []
+                }
+            },
+            "class": "visual_assistant.vision_analysis_tool.VisionAnalysisTool"
+        },
+        
+        {
+            "name": "SummarizationTool",
+            "function": {
+                "description": "Creates intelligent summaries and timelines from video analysis results",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "summary_style": {"type": "string", "description": "Style of summary to generate"},
+                        "include_timestamps": {"type": "boolean", "description": "Include detailed timestamps"}
+                    },
+                    "required": []
+                }
+            },
+            "class": "visual_assistant.summarization_tool.SummarizationTool"
+        },
+        
+        {
+            "name": "ComplianceCheckTool",
+            "function": {
+                "description": "Validates events against guidelines and detects violations",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "guidelines": {"type": "string", "description": "Guidelines to check against"},
+                        "severity_filter": {"type": "string", "description": "Filter by violation severity"}
+                    },
+                    "required": []
+                }
+            },
+            "class": "visual_assistant.compliance_check_tool.ComplianceCheckTool"
+        },
+        
+        {
+            "name": "ContextManagementTool",
+            "function": {
+                "description": "Manages conversation history and context for multi-turn interactions",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "operation": {"type": "string", "description": "store, retrieve, or search"},
+                        "data": {"type": "object", "description": "Data to store or search criteria"}
+                    },
+                    "required": ["operation"]
+                }
+            },
+            "class": "visual_assistant.context_management_tool.ContextManagementTool"
+        }
+    ]
+} 

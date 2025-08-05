@@ -1,0 +1,43 @@
+# Visual Understanding Chat Assistant - Environment Configuration Template
+# Copy this file to .env and update with your actual values
+
+# OpenAI API Configuration (REQUIRED for GPT-4V analysis)
+OPENAI_API_KEY=your_openai_api_key_here
+
+# Optional: Anthropic API for Claude Vision (alternative to GPT-4V)
+ANTHROPIC_API_KEY=your_anthropic_api_key_here
+
+# Neuro SAN Server Configuration
+NEURO_SAN_SERVER_HOST=localhost
+NEURO_SAN_SERVER_GRPC_PORT=30011
+NEURO_SAN_SERVER_HTTP_PORT=8080
+NEURO_SAN_SERVER_CONNECTION=grpc
+
+# NSFlow Web Client Configuration
+NSFLOW_HOST=localhost
+NSFLOW_PORT=4173
+VITE_API_PROTOCOL=http
+VITE_WS_PROTOCOL=ws
+
+# Agent Configuration
+AGENT_MANIFEST_FILE=./registries/manifest.hocon
+AGENT_TOOL_PATH=./coded_tools
+AGENT_MANIFEST_UPDATE_PERIOD_SECONDS=5
+
+# Logging Configuration
+LOG_LEVEL=INFO
+
+# Video Processing Configuration
+MAX_VIDEO_DURATION_SECONDS=120
+FRAME_EXTRACTION_INTERVAL=1.0
+MAX_FRAME_SIZE=1024
+
+# Storage Configuration
+UPLOAD_DIRECTORY=./static/uploads
+RESULTS_DIRECTORY=./static/results
+
+# Instructions:
+# 1. Copy this file: cp env_example.txt .env
+# 2. Edit .env with your actual API keys
+# 3. Get OpenAI API key from: https://platform.openai.com/api-keys
+# 4. (Optional) Get Anthropic API key from: https://console.anthropic.com/ 
